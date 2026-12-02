@@ -20,7 +20,17 @@ SUSPICIOUS_PHRASES = [
     "urgent action required",
     "you have won",
     "limited time offer",
-    "send your bank details"
+    "send your bank details",
+    "unusual login activity",
+    "your account has been compromised",
+    "payment information required",
+    "your account will be closed",
+    "click the link below",
+    "reset your password immediately",
+    "verify your identity now",
+    "congratulations you have been selected",
+    "your payment has failed",
+    "avoid account suspension"
 ]
 
 
@@ -50,13 +60,13 @@ def detect_email(email_text):
 
     for phrase in SUSPICIOUS_PHRASES:
         if phrase in text:
-            risk_score += 10
+            risk_score += 5
             reasons.append(f"Suspicious phrase found: {phrase}")
 
     url_results = analyze_email_urls(email_text)
 
     for result in url_results:
-        risk_score += result["risk_score"] * 10
+        risk_score += result["risk_score"] * 5
 
         for warning in result["warnings"]:
             reasons.append(f"URL warning: {warning}")

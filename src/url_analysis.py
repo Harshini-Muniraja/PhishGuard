@@ -65,6 +65,8 @@ def detect_lookalike_brand(domain):
 def analyze_url(url):
     """Check a URL for suspicious characteristics."""
 
+    url = url.rstrip(".,!?;:)]}")
+    
     if url.startswith("www."):
         url = "http://" + url
 
