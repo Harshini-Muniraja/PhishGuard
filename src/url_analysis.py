@@ -2,6 +2,19 @@
 import re
 from urllib.parse import urlparse
 
+SHORTENER_DOMAINS = {
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "is.gd",
+    "buff.ly",
+    "ow.ly",
+    "tiny.cc",
+    "rebrand.ly",
+    "shorturl.at"
+}
+
 
 def extract_urls(text):
     """Extract URLs from email text."""
@@ -22,8 +35,19 @@ def analyze_url(url):
     parsed = urlparse(url)
     domain = parsed.netloc.lower()
 
+    # Remove port number and www prefix for domain comparison
+    domain = domain.split(":")[0]
+    if domain.startswith("www."):
+        domain = domain[4:]
+
     risk_score = 0
     warnings = []
+
+    if domain in SHORTENER_DOMAINS:
+        risk_score += 2
+        warnings.append(
+            "Uses a URL shortening service that may hide the destination"
+        )
 
     if parsed.scheme == "http":
         risk_score += 1
@@ -39,7 +63,9 @@ def analyze_url(url):
 
     if re.search(r'\d+\.\d+\.\d+\.\d+', domain):
         risk_score += 2
-        warnings.append("Uses an IP address instead of a domain name")
+        warnings.append(
+            "Uses an IP address instead of a domain name"
+        )
 
     if domain.count("-") >= 2:
         risk_score += 1
