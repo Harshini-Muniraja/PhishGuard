@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent / "src"))
 
 from detection import detect_email
+from sender_analysis import analyze_sender
 
 st.set_page_config(
     page_title="PhishGuard | Email Security",
@@ -102,6 +103,11 @@ st.markdown("""
 st.markdown("### Email Threat Scanner")
 st.write("Paste an email below to analyse its security risk.")
 
+sender_email = st.text_input(
+    "Sender Email Address",
+    placeholder="example@company.com"
+)
+
 email_text = st.text_area(
     "Email content",
     height=220,
@@ -110,12 +116,35 @@ email_text = st.text_area(
 
 analyse = st.button("🔍 Analyse Email", use_container_width=True)
 
+# Analysis section
 if analyse:
     if email_text.strip():
 
         with st.spinner("Scanning email for threats..."):
             result = detect_email(email_text)
+            sender_result = analyze_sender(sender_email)
 
+        # Sender Intelligence
+        st.markdown("## Sender Intelligence")
+
+        if sender_email.strip():
+            st.write("**Sender:**", sender_result["sender"])
+            st.write("**Domain:**", sender_result["domain"])
+            st.write(
+                "**Sender Risk Score:**",
+                sender_result["risk_score"],
+                "/10"
+            )
+
+            if sender_result["warnings"]:
+                for warning in sender_result["warnings"]:
+                    st.warning(warning)
+            else:
+                st.success("No suspicious sender indicators detected")
+        else:
+            st.info("No sender email address provided.")
+
+        # Analysis Report
         st.markdown("## Analysis Report")
 
         col1, col2, col3 = st.columns(3)
@@ -151,7 +180,7 @@ if analyse:
         else:
             st.success("✓ Likely legitimate email")
 
-        # Explanation
+        # Threat Intelligence Report
         st.markdown("""
         <div class="section-card">
             <h3>Threat Intelligence Report</h3>
@@ -161,7 +190,7 @@ if analyse:
         for reason in result["reasons"]:
             st.write("•", reason)
 
-        # URL analysis
+        # URL Intelligence
         st.markdown("### URL Intelligence")
 
         if result["urls"]:
@@ -181,8 +210,6 @@ if analyse:
 
     else:
         st.warning("Please enter an email before scanning.")
-
-# Footer
 
 # Model Performance Dashboard
 st.markdown("---")
@@ -226,4 +253,3 @@ st.caption(
     "PhishGuard | Academic Cybersecurity Project | "
     "Machine Learning and Email Threat Analysis"
 )
-
